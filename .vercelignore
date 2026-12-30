@@ -1,0 +1,15 @@
+/.git
+/.github
+/.env
+/.env.*
+/.vercel
+/node_modules
+/vendor
+/tests
+/scripts
+/storage/logs/*
+/storage/framework/views/*
+/bootstrap/cache/*.php
+/database/*.sqlite
+/public/hot
+/public/.htaccess

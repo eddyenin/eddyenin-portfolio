@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+#
+# Creates the GitHub repository and the Vercel project, connects them, and
+# starts the first deployment. Run once from the project root:
+#
+#   bash scripts/setup.sh [repository-name] [public|private]
+#
+set -euo pipefail
+
+name="${1:-portfolio}"
+visibility="${2:-public}"
+vercel() { npx --yes vercel@69 "$@"; }
+
+[ -f artisan ] || { echo "Run this from the project root."; exit 1; }
+case "$visibility" in public|private) ;; *) echo "Visibility must be public or private."; exit 1 ;; esac
+for tool in git gh npx php node; do
+    command -v "$tool" >/dev/null || { echo "$tool is not installed. On a Mac: brew install $tool"; exit 1; }
+done
+
+gh auth status >/dev/null 2>&1 || gh auth login
+vercel whoami >/dev/null 2>&1 || vercel login
+
+if ! git rev-parse --verify HEAD >/dev/null 2>&1; then
+    echo "Making the first commit"
+    [ -d .git ] || git init -q -b main
+    git add -A
+    git commit -q -m "Laravel portfolio with Vercel deployment"
+fi
+git branch -M main
+
+echo "Creating the GitHub repository"
+if git remote get-url origin >/dev/null 2>&1; then
+    echo "  origin already exists, keeping it"
+else
+    gh repo create "$name" "--$visibility" --source=. --remote=origin
+fi
+
+echo "Creating the Vercel project"
+[ -f .vercel/project.json ] || vercel link --yes --project "$name"
+read_id() { node -p "JSON.parse(require('fs').readFileSync('.vercel/project.json', 'utf8')).$1"; }
+
+echo "Setting APP_KEY on Vercel"
+key="base64:$(php -r 'echo base64_encode(random_bytes(32));')"
+printf '%s' "$key" | vercel env add APP_KEY --environment production,preview --yes \
+    || echo "  Not added. If APP_KEY is already set, that's fine."
+
+echo "Saving the deployment secrets on GitHub"
+read_id orgId | tr -d '\n' | gh secret set VERCEL_ORG_ID
+read_id projectId | tr -d '\n' | gh secret set VERCEL_PROJECT_ID
+echo "Create a token at https://vercel.com/account/settings/tokens and paste it below."
+gh secret set VERCEL_TOKEN
+
+echo "Pushing to GitHub, which starts the first deployment"
+git push -u origin main
+echo "Follow it with: gh run watch"

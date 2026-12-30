@@ -1,0 +1,116 @@
+name: Test and deploy
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push replaces an unfinished preview. Production runs always finish.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  PHP_VERSION: '8.5' # Keep in step with the vercel-php version in vercel.json (0.9.0 is PHP 8.5)
+  NODE_VERSION: '24'
+  VERCEL_CLI: vercel@69
+  VERCEL_TELEMETRY_DISABLED: '1'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          coverage: none
+          ini-values: short_open_tag=On # Matches Vercel
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: vendor/bin/pint --test
+      - run: npm ci
+      - run: npm run build
+
+      - name: Run tests
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          php artisan test
+
+      - name: List missing portfolio details
+        run: php artisan portfolio:check | tee -a "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    needs: test
+    # Pull requests from forks and Dependabot can't read the secrets, so they are only tested.
+    if: >-
+      (github.event_name != 'pull_request' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ github.event_name == 'pull_request' && 'preview' || 'production' }}
+      url: ${{ steps.deploy.outputs.url }}
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      TARGET: ${{ github.event_name == 'pull_request' && 'preview' || 'production' }}
+      PROD_FLAG: ${{ github.event_name != 'pull_request' && '--prod' || '' }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check the Vercel secrets are set
+        run: |
+          for name in VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Secret $name is missing. Run scripts/setup.sh or add it under Settings, Secrets and variables, Actions."
+              exit 1
+            fi
+          done
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          coverage: none
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      # Built before `vercel build` so the function includes the asset manifest.
+      - run: npm ci
+      - run: npm run build
+
+      - run: npx --yes "$VERCEL_CLI" pull --yes --environment="$TARGET" --token="$VERCEL_TOKEN"
+      - run: npx --yes "$VERCEL_CLI" build $PROD_FLAG --token="$VERCEL_TOKEN"
+
+      - name: Deploy
+        id: deploy
+        run: |
+          url=$(npx --yes "$VERCEL_CLI" deploy --prebuilt $PROD_FLAG --token="$VERCEL_TOKEN" | grep -Eo 'https://[^" ]+\.vercel\.app' | tail -n 1)
+          test -n "$url"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Deployed to $url" >> "$GITHUB_STEP_SUMMARY"
+
+      # Set the PRODUCTION_URL repository variable to turn this on.
+      - name: Check the live site
+        if: env.TARGET == 'production' && vars.PRODUCTION_URL != ''
+        run: |
+          for path in / /projects /index.json /sitemap.xml; do
+            curl --fail --silent --show-error --retry 5 --retry-delay 3 --retry-all-errors --output /dev/null "${PRODUCTION_URL%/}$path"
+            echo "$path is up"
+          done
+        env:
+          PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
