@@ -56,14 +56,29 @@ read_id orgId | tr -d '\n' | gh secret set VERCEL_ORG_ID
 read_id projectId | tr -d '\n' | gh secret set VERCEL_PROJECT_ID
 echo
 echo "Create a token at https://vercel.com/account/settings/tokens"
+org="$(read_id orgId)"
+project="$(read_id projectId)"
+address="https://api.vercel.com/v9/projects/$project"
+case "$org" in team_*) address="$address?teamId=$org" ;; esac
+
 token=""
 while [ -z "$token" ]; do
     read -rsp "Paste the token HERE and press Enter (nothing will show): " token
     echo
-    if [ -n "$token" ] && ! vercel whoami --token "$token" >/dev/null 2>&1; then
-        echo "Vercel didn't accept that token. Copy it again and retry."
-        token=""
-    fi
+    # Drop anything copied along with the token, such as spaces or a time.
+    token="$(printf '%s' "$token" | tr -d '[:space:][:cntrl:]')"
+    case "$token" in *vcp_*) token="vcp_${token#*vcp_}" ;; esac
+    token="${token%%[^A-Za-z0-9_-]*}"
+    [ -n "$token" ] || { echo "Nothing was pasted. Try again."; continue; }
+
+    # The header goes in on standard input, so the token isn't in the process list.
+    code="$(printf 'header = "Authorization: Bearer %s"\n' "$token" | curl -s -o /dev/null -w '%{http_code}' -K - "$address" || true)"
+    case "$code" in
+        200) echo "Vercel accepted the token." ;;
+        000) echo "Couldn't reach Vercel. Check your connection and try again."; token="" ;;
+        404) echo "The token works, but it can't see this project (404). Create one with your full account as its scope."; token="" ;;
+        *) echo "Vercel answered $code. Read ${#token} characters, starting with ${token:0:4}. Create a new token with your full account as its scope."; token="" ;;
+    esac
 done
 printf '%s' "$token" | gh secret set VERCEL_TOKEN
 unset token
