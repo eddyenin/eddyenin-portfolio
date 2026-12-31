@@ -17,7 +17,10 @@ for tool in git gh npx php node; do
     command -v "$tool" >/dev/null || { echo "$tool is not installed. On a Mac: brew install $tool"; exit 1; }
 done
 
-gh auth status >/dev/null 2>&1 || gh auth login
+gh auth status >/dev/null 2>&1 || gh auth login --web --git-protocol https --scopes workflow
+# GitHub refuses a push that contains workflow files unless the login allows it.
+gh auth status 2>&1 | grep -q workflow || gh auth refresh --hostname github.com --scopes workflow
+gh auth setup-git
 vercel whoami >/dev/null 2>&1 || vercel login
 
 if ! git rev-parse --verify HEAD >/dev/null 2>&1; then
@@ -36,7 +39,11 @@ else
 fi
 
 echo "Creating the Vercel project"
-[ -f .vercel/project.json ] || vercel link --yes --project "$name"
+if [ ! -f .vercel/project.json ]; then
+    vercel project add "$name" || echo "  Couldn't create it. If you already have a project called $name, it will be used."
+    vercel link --yes --project "$name"
+fi
+[ -f .vercel/project.json ] || { echo "The folder isn't linked to Vercel. Run: npx vercel@69 link"; exit 1; }
 read_id() { node -p "JSON.parse(require('fs').readFileSync('.vercel/project.json', 'utf8')).$1"; }
 
 echo "Setting APP_KEY on Vercel"

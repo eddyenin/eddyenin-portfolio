@@ -1,14 +1,14 @@
-@props(['experience'])
+@props(['experience', 'heading' => 'h3'])
 @foreach ($experience as $job)
-    <article class="entry">
-        <div>
-            <h3>{{ $job['company'] }}</h3>
+    <article class="job">
+        <p class="dates">
             @if ($job['start'] ?? null)
-                <p class="muted">{{ $job['start'] }} to {{ $job['end'] ?? 'now' }}</p>
+                {{ $job['start'] }} to {{ $job['end'] ?? 'now' }}
             @endif
-        </div>
-        <div class="prose">
-            <p><strong>{{ $job['role'] }}</strong></p>
+        </p>
+        <div>
+            <{{ $heading }}>{{ $job['role'] }}</{{ $heading }}>
+            <p class="company">{{ $job['company'] }}</p>
             <p>{{ $job['summary'] }}</p>
         </div>
     </article>

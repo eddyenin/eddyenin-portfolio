@@ -16,12 +16,12 @@ You need PHP 8.3 or newer, Composer and Node 22 or newer.
 | What | Where |
 | --- | --- |
 | Name, intro, email, links, projects, experience, skills, achievements | `config/portfolio.php` |
-| Journal posts | A Markdown file in `content/journal`. The file name becomes the address. |
+| Résumé | Save the PDF as `public/resume.pdf`. The link appears once it’s there. |
 | Colours and type | The variables at the top of `resources/css/app.css` |
 
-Anything left empty stays off the site. `php artisan portfolio:check` lists what's missing. Posts with `draft: true` only show locally.
+Anything left empty stays off the site. `php artisan portfolio:check` lists what's missing.
 
-The three headline lines are sized to fill the page width. If you change the words, adjust the `font-size` of `.line-1`, `.line-2` and `.line-3`.
+The headline is sized so its longest line fits the page. If you change the words, adjust the `font-size` of `.line`.
 
 ## Put it online
 

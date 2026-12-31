@@ -1,11 +1,12 @@
-@props(['projects'])
-<ul class="projects">
+@props(['projects', 'heading' => 'h3'])
+<ul class="cards">
     @foreach ($projects as $project)
         <li>
             <a href="{{ route('project', $project['slug']) }}">
-                <h3>{{ $project['title'] }}</h3>
                 <p class="sector">{{ $project['client'] ?? $project['sector'] }}</p>
+                <{{ $heading }}>{{ $project['title'] }}</{{ $heading }}>
                 <p class="summary">{{ $project['summary'] }}</p>
+                <p class="stack">{{ implode(', ', array_slice($project['stack'], 0, 4)) }}</p>
             </a>
         </li>
     @endforeach

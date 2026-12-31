@@ -1,43 +1,61 @@
-@php
-    // The last headline line is filled with this page's own JSON.
-    $code = json_encode($projects->map(fn ($p) => Arr::only($p, ['slug', 'summary', 'work', 'stack'])), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-    $rows = collect(mb_str_split($code, 150))->take(24);
-    $svg = '<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="'.($rows->count() * 14).'"><g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="12" font-weight="600" fill="#17184f">'
-        .$rows->map(fn ($row, $i) => '<text x="0" y="'.($i * 14 + 11).'" textLength="1080" lengthAdjust="spacingAndGlyphs" xml:space="preserve">'.e($row).'</text>')->implode('')
-        .'</g></svg>';
-@endphp
 <x-layout :$navigation :$jsonUrl>
     <section class="hero">
+        @if ($profile['availability'] || $profile['location'])
+            <p class="availability">{{ implode(', based in ', array_filter([$profile['availability'], $profile['location']])) }}</p>
+        @endif
         <h1>
             @foreach (config('portfolio.headline') as $line)
-                <span class="line line-{{ $loop->iteration }}" @if ($loop->last) style="--code: url('data:image/svg+xml;base64,{{ base64_encode($svg) }}')" @endif>{{ $line }}</span>
+                <span class="line">{{ $line }}</span>
             @endforeach
         </h1>
         <div class="hero-text">
-            <p class="lead">{{ $profile['intro'] }}</p>
-            @if ($profile['location'] || $profile['availability'])
-                <p class="muted">{{ implode('. ', array_filter([$profile['location'], $profile['availability']])) }}</p>
-            @endif
+            <div>
+                <p class="tagline">{{ $profile['tagline'] }}</p>
+                <p class="intro">{{ $profile['intro'] }}</p>
+                <p class="actions">
+                    <a class="button" href="{{ route('contact') }}">Contact me</a>
+                    @if ($resume)
+                        <a class="button button-plain" href="{{ $resume }}" target="_blank" rel="noopener">View résumé</a>
+                    @else
+                        <a class="button button-plain" href="{{ route('projects') }}">View projects</a>
+                    @endif
+                </p>
+            </div>
+            <div class="request" data-request="{{ $jsonUrl }}" hidden>
+                <div class="request-head">
+                    <span>GET {{ $jsonUrl }}</span>
+                    <button type="button">Send request</button>
+                </div>
+                <div class="track">
+                    <ol>
+                        <li>Browser</li>
+                        <li>Route</li>
+                        <li>Controller</li>
+                        <li>Data</li>
+                    </ol>
+                    <span class="packet" aria-hidden="true"></span>
+                </div>
+                <p class="request-status" role="status"></p>
+            </div>
         </div>
     </section>
 
-    <section class="section">
-        <h2>Projects</h2>
+    <x-section title="Projects">
         <x-project-list :$projects />
-    </section>
+    </x-section>
 
-    <section class="section">
-        <h2>Experience</h2>
-        <x-experience-list :$experience />
-    </section>
+    @if ($experience)
+        <x-section title="Experience">
+            <x-experience-list :$experience />
+        </x-section>
+    @endif
 
-    <section class="section">
-        <h2>Skills</h2>
+    <x-section title="Skills">
         <x-skill-list :$skills />
-    </section>
+    </x-section>
 
-    <section class="section">
-        <h2>Contact</h2>
+    <x-section title="Get in touch">
+        <p class="lead">Hiring, or have something to build? Email is the quickest way to reach me.</p>
         <x-contact-links :$contact />
-    </section>
+    </x-section>
 </x-layout>

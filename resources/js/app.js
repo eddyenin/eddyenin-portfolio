@@ -1,13 +1,15 @@
 const root = document.documentElement;
 root.classList.add('js');
 
-/* Light and dark */
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* Day and night */
 const themeButton = document.querySelector('[data-theme-toggle]');
 themeButton.hidden = false;
 themeButton.addEventListener('click', () => {
-    root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+    root.dataset.theme = root.dataset.theme === 'night' ? 'day' : 'night';
     try {
-        localStorage.setItem('theme', root.dataset.theme);
+        localStorage.setItem('sky', root.dataset.theme);
     } catch {
         // Storage can be blocked. The theme still applies to this page.
     }
@@ -24,11 +26,81 @@ if (menu.children.length) {
     });
 }
 
-/* Résumé */
-const printButton = document.querySelector('[data-print]');
-if (printButton) {
-    printButton.hidden = false;
-    printButton.addEventListener('click', () => window.print());
+/* Copy the email address */
+document.querySelectorAll('[data-copy]').forEach((button) => {
+    if (!navigator.clipboard) return;
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+        try {
+            await navigator.clipboard.writeText(button.dataset.copy);
+            button.textContent = 'Copied';
+        } catch {
+            button.textContent = 'Couldn’t copy';
+        }
+        setTimeout(() => (button.textContent = 'Copy'), 2000);
+    });
+});
+
+/* Bring sections in as they are scrolled to. Anything already on screen is left alone. */
+if (!calm && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries) => {
+        entries.filter((entry) => entry.isIntersecting).forEach((entry, i) => {
+            entry.target.style.setProperty('--wait', `${i * 0.08}s`);
+            entry.target.classList.add('shown');
+            observer.unobserve(entry.target);
+            // Hand the element back to its own hover styles once it has arrived.
+            setTimeout(() => entry.target.classList.remove('reveal', 'shown'), 800 + i * 80);
+        });
+    }, { rootMargin: '0px 0px -8% 0px' });
+
+    document.querySelectorAll('.section > h2, .cards li, .job, .skills > div, .contact li').forEach((element) => {
+        if (element.getBoundingClientRect().top > innerHeight) {
+            element.classList.add('reveal');
+            observer.observe(element);
+        }
+    });
+}
+
+/* Send a real request and show the path it takes */
+const request = document.querySelector('[data-request]');
+if (request) {
+    const button = request.querySelector('button');
+    const packet = request.querySelector('.packet');
+    const status = request.querySelector('.request-status');
+    const steps = [...request.querySelectorAll('li')];
+    const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+
+    const move = async (step) => {
+        const left = `${12.5 + step * 25}%`;
+        if (!calm) {
+            await packet.animate({ left }, { duration: 420, easing: 'ease-in-out', fill: 'forwards' }).finished;
+        }
+        packet.style.left = left;
+        steps[step].classList.add('on');
+        if (!calm) await wait(160);
+    };
+
+    const send = async () => {
+        button.disabled = true;
+        status.textContent = 'Sending';
+        steps.forEach((step) => step.classList.remove('on'));
+
+        const started = performance.now();
+        const reply = fetch(request.dataset.request)
+            .then(async (response) => {
+                const size = (await response.blob()).size;
+                return `${response.status} in ${Math.round(performance.now() - started)} ms, ${(size / 1024).toFixed(1)} KB`;
+            })
+            .catch(() => 'No reply. Check your connection and try again.');
+
+        for (const step of [0, 1, 2, 3, 2, 1, 0]) await move(step);
+        status.textContent = await reply;
+        button.disabled = false;
+    };
+
+    request.hidden = false;
+    button.addEventListener('click', send);
+    if (!calm) setTimeout(send, 4800);
 }
 
 /* Swap the page for the JSON it was built from */

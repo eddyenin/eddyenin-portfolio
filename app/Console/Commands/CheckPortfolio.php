@@ -27,7 +27,7 @@ class CheckPortfolio extends Command
             $this->line("  - {$item}");
         }
 
-        $this->line('Edit config/portfolio.php, or content/journal for posts.');
+        $this->line('Edit config/portfolio.php.');
 
         return self::SUCCESS;
     }

@@ -5,7 +5,7 @@
 | Portfolio content
 |--------------------------------------------------------------------------
 |
-| Everything on the site except journal posts comes from this file. Anything
+| Everything on the site comes from this file. Anything
 | left as null or [] stays off the site, including its navigation link.
 | Run `php artisan portfolio:check` to list what is still missing.
 |
@@ -13,22 +13,26 @@
 
 return [
 
-    'name' => 'Eddy',
-    'role' => 'Backend developer',
-    'headline' => ['Eddy builds', 'the part you', 'don’t see'],
-    'intro' => 'I’m a backend developer working in Laravel and PHP. I design the APIs, permissions, payments and integrations behind products in pensions, travel, HR and social platforms, and I look after them once they’re live.',
-    'location' => null,       // e.g. 'Lagos, Nigeria'
-    'availability' => null,   // e.g. 'Open to remote roles'
+    'name' => 'Edidiong Daniel',
+    'brand' => 'Eddyenin', // Shown as the logo
+    'role' => 'Backend engineer',
+    'tagline' => 'Backend engineer',
+    'headline' => ['I’m Edidiong Daniel.', 'I build the part', 'you don’t see.'],
+    'intro' => 'I design the APIs, permissions, payments and integrations behind products in pensions, travel, HR and social platforms, and I look after them once they’re live.',
+    'location' => 'Lagos, Nigeria',
+    'availability' => 'Open to remote roles',
 
-    'email' => null,          // e.g. 'you@example.com'
+    'email' => 'eddyenin6@gmail.com',
     'links' => [
-        'GitHub' => null,     // e.g. 'https://github.com/username'
-        'LinkedIn' => null,
-        'X' => null,
+        'GitHub' => 'https://github.com/eddyenin',
+        'LinkedIn' => 'https://www.linkedin.com/in/edidiong-daniel/',
+        'X' => 'https://x.com/eddy_rexy',
     ],
 
-    // Client names are left out on purpose. Add one with 'client' => '...'
-    // once you know you may name them publicly.
+    // Save your résumé in the public folder under this name. The link appears
+    // once the file is there.
+    'resume' => 'resume.pdf',
+
     'projects' => [
         [
             'slug' => 'relationship-platform',
@@ -117,25 +121,17 @@ return [
         ],
     ],
 
-    'experience' => [
-        [
-            'company' => 'SBSC (Software Business Solutions Consulting)',
-            'role' => 'Backend developer',
-            'start' => null,  // e.g. '2023'
-            'end' => null,    // leave null for a current job
-            'summary' => 'I work across several client projects at once, starting some platforms from scratch and extending others that are already running.',
-        ],
-    ],
+    // Left empty because the résumé covers it. To bring the section back, add jobs like
+    // ['company' => '', 'role' => '', 'start' => 'Jan 2025', 'end' => null, 'summary' => '']
+    'experience' => [],
 
     'skills' => [
-        'Core' => ['PHP', 'Laravel', 'REST APIs', 'Sanctum'],
+        'Core' => ['PHP', 'Laravel', 'MySQL', 'REST APIs', 'Sanctum'],
         'Architecture' => ['Service and repository layers', 'Multi-tenancy', 'Role-based access', 'Audit logging'],
         'Payments and identity' => ['Paystack', 'QoreID', 'AWS Rekognition', 'OTP flows'],
         'Messaging and media' => ['Pusher', 'Firebase Cloud Messaging', 'Termii', 'Twilio', 'Zoom', 'Cloudinary'],
-        'Learning now' => ['Python'],
     ],
 
-    // e.g. ['title' => 'Certificate name', 'issuer' => 'Issuer', 'year' => '2026', 'url' => null]
     'achievements' => [],
 
 ];

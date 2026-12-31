@@ -15,7 +15,7 @@ class PagesTest extends TestCase
 
     public static function pages(): array
     {
-        return [['/'], ['/projects'], ['/experience'], ['/skills'], ['/resume'], ['/contact']];
+        return [['/'], ['/projects'], ['/skills'], ['/contact']];
     }
 
     #[DataProvider('pages')]
@@ -23,6 +23,11 @@ class PagesTest extends TestCase
     {
         $this->get($path)->assertOk()->assertHeaderMissing('Set-Cookie');
         $this->get(($path === '/' ? '/index' : $path).'.json')->assertOk()->assertJsonStructure(['data']);
+    }
+
+    public function test_home_shows_the_name_and_the_brand(): void
+    {
+        $this->get('/')->assertSee('Edidiong Daniel.')->assertSee('>Eddyenin</a>', false);
     }
 
     public function test_every_project_has_a_page(): void
@@ -41,21 +46,30 @@ class PagesTest extends TestCase
 
     public function test_empty_sections_are_hidden(): void
     {
-        config(['portfolio.achievements' => []]);
+        config(['portfolio.achievements' => [], 'portfolio.experience' => []]);
         $this->get('/achievements')->assertNotFound();
+        $this->get('/experience')->assertNotFound();
         $this->get('/')->assertDontSee('>Achievements<', false);
     }
 
     public function test_filled_sections_appear(): void
     {
         config(['portfolio.achievements' => [['title' => 'A certificate', 'issuer' => 'An issuer', 'year' => '2026']]]);
+        config(['portfolio.experience' => [['company' => 'A company', 'role' => 'Developer', 'start' => '2024', 'end' => null, 'summary' => 'Work.']]]);
         $this->get('/achievements')->assertOk()->assertSee('A certificate');
+        $this->get('/experience')->assertOk()->assertSee('A company');
         $this->get('/')->assertSee('>Achievements<', false);
     }
 
-    public function test_drafts_stay_off_the_live_site(): void
+    public function test_resume_button_appears_once_the_pdf_is_added(): void
     {
-        $this->get('/journal/deploying-laravel-to-vercel')->assertNotFound();
+        config(['portfolio.resume' => 'not-there.pdf']);
+        $this->get('/resume')->assertNotFound();
+        $this->get('/')->assertDontSee('View résumé');
+
+        config(['portfolio.resume' => 'robots.txt']); // Any file that exists will do.
+        $this->get('/resume')->assertRedirect('/robots.txt');
+        $this->get('/')->assertSee('View résumé')->assertDontSee('>Résumé<', false);
     }
 
     public function test_production_pages_can_be_cached_by_the_cdn(): void

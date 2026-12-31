@@ -6,14 +6,13 @@ use Illuminate\Support\Collection;
 
 class Portfolio
 {
-    public function __construct(private readonly Journal $journal) {}
-
     /** @return array<string, mixed> */
     public function profile(): array
     {
         return [
             'name' => config('portfolio.name'),
             'role' => config('portfolio.role'),
+            'tagline' => config('portfolio.tagline'),
             'intro' => config('portfolio.intro'),
             'location' => config('portfolio.location'),
             'availability' => config('portfolio.availability'),
@@ -59,6 +58,14 @@ class Portfolio
         return config('portfolio.achievements', []);
     }
 
+    /** The address of the résumé PDF, once the file is in the public folder. */
+    public function resume(): ?string
+    {
+        $file = config('portfolio.resume');
+
+        return $file && is_file(public_path($file)) ? '/'.$file : null;
+    }
+
     /**
      * Navigation links, without the sections that have nothing in them.
      *
@@ -71,8 +78,6 @@ class Portfolio
             'experience' => $this->experience() !== [],
             'skills' => $this->skills() !== [],
             'achievements' => $this->achievements() !== [],
-            'journal' => $this->journal->posts()->isNotEmpty(),
-            'resume' => true,
             'contact' => true,
         ]));
     }
@@ -86,7 +91,7 @@ class Portfolio
             'location' => blank(config('portfolio.location')),
             'experience start dates' => collect($this->experience())->contains(fn ($job) => blank($job['start'] ?? null)),
             'achievements' => $this->achievements() === [],
-            'a published journal post' => $this->journal->posts()->isEmpty(),
+            'résumé (save it as public/'.config('portfolio.resume').')' => $this->resume() === null,
         ]));
     }
 }

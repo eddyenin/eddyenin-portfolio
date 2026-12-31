@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Support\Journal;
 use App\Support\Portfolio;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 /**
@@ -16,7 +16,6 @@ class PageController extends Controller
     public function __construct(
         private readonly Request $request,
         private readonly Portfolio $portfolio,
-        private readonly Journal $journal,
     ) {}
 
     public function home(): View|JsonResponse
@@ -48,7 +47,10 @@ class PageController extends Controller
 
     public function experience(): View|JsonResponse
     {
-        return $this->respond('experience', ['experience' => $this->portfolio->experience()]);
+        $experience = $this->portfolio->experience();
+        abort_if($experience === [], 404);
+
+        return $this->respond('experience', ['experience' => $experience]);
     }
 
     public function skills(): View|JsonResponse
@@ -64,31 +66,9 @@ class PageController extends Controller
         return $this->respond('achievements', ['achievements' => $achievements]);
     }
 
-    public function journal(): View|JsonResponse
+    public function resume(): RedirectResponse
     {
-        $posts = $this->journal->posts();
-        abort_if($posts->isEmpty(), 404);
-
-        return $this->respond('journal', [
-            'posts' => $posts->map(fn ($post) => collect($post)->except('html')->all()),
-        ]);
-    }
-
-    public function post(string $slug): View|JsonResponse
-    {
-        return $this->respond('post', ['post' => $this->journal->find($slug) ?? abort(404)]);
-    }
-
-    public function resume(): View|JsonResponse
-    {
-        return $this->respond('resume', [
-            'profile' => $this->portfolio->profile(),
-            'contact' => $this->portfolio->contact(),
-            'experience' => $this->portfolio->experience(),
-            'projects' => $this->portfolio->projects(),
-            'skills' => $this->portfolio->skills(),
-            'achievements' => $this->portfolio->achievements(),
-        ]);
+        return redirect($this->portfolio->resume() ?? abort(404));
     }
 
     public function contact(): View|JsonResponse
@@ -111,6 +91,7 @@ class PageController extends Controller
 
         return view("pages.{$page}", $data + $extra + [
             'navigation' => $this->portfolio->navigation(),
+            'resume' => $this->portfolio->resume(),
             'jsonUrl' => $page === 'home' ? '/index.json' : '/'.$this->request->path().'.json',
         ]);
     }
