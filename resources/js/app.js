@@ -53,7 +53,7 @@ if (!calm && 'IntersectionObserver' in window) {
         });
     }, { rootMargin: '0px 0px -8% 0px' });
 
-    document.querySelectorAll('.section > h2, .cards li, .job, .skills > div, .contact li').forEach((element) => {
+    document.querySelectorAll('.section h2, .cards li, .job, .skills > div, .contact li').forEach((element) => {
         if (element.getBoundingClientRect().top > innerHeight) {
             element.classList.add('reveal');
             observer.observe(element);

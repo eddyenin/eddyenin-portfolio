@@ -3,11 +3,16 @@
         @if ($profile['availability'] || $profile['location'])
             <p class="availability">{{ implode(', based in ', array_filter([$profile['availability'], $profile['location']])) }}</p>
         @endif
-        <h1>
-            @foreach (config('portfolio.headline') as $line)
-                <span class="line">{{ $line }}</span>
-            @endforeach
-        </h1>
+        <div class="hero-top">
+            <h1>
+                @foreach (config('portfolio.headline') as $line)
+                    <span class="line">{{ $line }}</span>
+                @endforeach
+            </h1>
+            @if (config('portfolio.photo'))
+                <img class="portrait" src="/{{ config('portfolio.photo') }}" width="960" height="1200" alt="{{ $profile['name'] }}, smiling, in a dark hoodie and glasses">
+            @endif
+        </div>
         <div class="hero-text">
             <div>
                 <p class="tagline">{{ $profile['tagline'] }}</p>
@@ -41,6 +46,9 @@
     </section>
 
     <x-section title="Projects">
+        <x-slot:aside>
+            <x-server-art />
+        </x-slot:aside>
         <x-project-list :$projects />
     </x-section>
 
@@ -51,6 +59,9 @@
     @endif
 
     <x-section title="Skills">
+        <x-slot:aside>
+            <x-code-window />
+        </x-slot:aside>
         <x-skill-list :$skills />
     </x-section>
 

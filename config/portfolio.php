@@ -19,6 +19,7 @@ return [
     'tagline' => 'Backend engineer',
     'headline' => ['I’m Edidiong Daniel.', 'I build the part', 'you don’t see.'],
     'intro' => 'I design the APIs, permissions, payments and integrations behind products in pensions, travel, HR and social platforms, and I look after them once they’re live.',
+    'photo' => 'images/edidiong-daniel.webp', // In the public folder. Portrait shape, 4 by 5.
     'location' => 'Lagos, Nigeria',
     'availability' => 'Open to remote roles',
 
