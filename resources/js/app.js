@@ -53,13 +53,22 @@ if (!calm && 'IntersectionObserver' in window) {
         });
     }, { rootMargin: '0px 0px -8% 0px' });
 
-    document.querySelectorAll('.section h2, .cards li, .job, .skills > div, .contact li').forEach((element) => {
+    document.querySelectorAll('.panel h2, .cards > li, .job, .tools li, .contact li, .portrait, .behind .art, .desk').forEach((element) => {
         if (element.getBoundingClientRect().top > innerHeight) {
             element.classList.add('reveal');
             observer.observe(element);
         }
     });
 }
+
+/* Drag to see the code behind the screen */
+document.querySelectorAll('[data-xray]').forEach((screen) => {
+    const slider = screen.querySelector('input');
+    slider.addEventListener('input', () => {
+        screen.dataset.used = '';
+        screen.style.setProperty('--cut', `${slider.value}%`);
+    });
+});
 
 /* Send a real request and show the path it takes */
 const request = document.querySelector('[data-request]');
@@ -100,7 +109,15 @@ if (request) {
 
     request.hidden = false;
     button.addEventListener('click', send);
-    if (!calm) setTimeout(send, 4800);
+    // Runs once by itself, when it first comes into view.
+    if (!calm && 'IntersectionObserver' in window) {
+        const seen = new IntersectionObserver(([entry]) => {
+            if (!entry.isIntersecting) return;
+            seen.disconnect();
+            setTimeout(() => button.disabled || send(), 700);
+        }, { threshold: 0.6 });
+        seen.observe(request);
+    }
 }
 
 /* Swap the page for the JSON it was built from */

@@ -3,10 +3,18 @@
     @foreach ($projects as $project)
         <li>
             <a href="{{ route('project', $project['slug']) }}">
-                <p class="sector">{{ $project['client'] ?? $project['sector'] }}</p>
-                <{{ $heading }}>{{ $project['title'] }}</{{ $heading }}>
-                <p class="summary">{{ $project['summary'] }}</p>
-                <p class="stack">{{ implode(', ', array_slice($project['stack'], 0, 4)) }}</p>
+                <span class="cover">
+                    @if ($project['image'])
+                        <img src="{{ $project['image']['src'] }}" width="{{ $project['image']['width'] }}" height="{{ $project['image']['height'] }}" alt="" loading="lazy">
+                    @else
+                        <x-icon :name="$project['icon'] ?? 'layers'" />
+                    @endif
+                </span>
+                <div class="card-text">
+                    <{{ $heading }}>{{ $project['title'] }}</{{ $heading }}>
+                    <span class="summary">{{ $project['summary'] }}</span>
+                    <x-stack :items="$project['stack']" />
+                </div>
             </a>
         </li>
     @endforeach

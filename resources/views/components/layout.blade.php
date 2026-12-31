@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     @php
-        $pageTitle = $title ? $title.' | '.config('portfolio.name') : config('portfolio.name').', '.Str::lcfirst(config('portfolio.role'));
+        $pageTitle = $title ? $title.' | '.config('portfolio.name') : config('portfolio.name').', '.config('portfolio.role');
         $pageDescription = $description ?? config('portfolio.tagline').'. '.config('portfolio.intro');
     @endphp
     <title>{{ $pageTitle }}</title>

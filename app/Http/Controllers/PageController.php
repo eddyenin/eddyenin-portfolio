@@ -55,7 +55,10 @@ class PageController extends Controller
 
     public function skills(): View|JsonResponse
     {
-        return $this->respond('skills', ['skills' => $this->portfolio->skills()]);
+        $skills = $this->portfolio->skills();
+        abort_if($skills === [], 404);
+
+        return $this->respond('skills', ['skills' => $skills]);
     }
 
     public function achievements(): View|JsonResponse

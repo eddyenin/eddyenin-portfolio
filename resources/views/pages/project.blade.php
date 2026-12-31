@@ -31,7 +31,7 @@
 
     <div class="entry">
         <h2>Built with</h2>
-        <p>{{ implode(', ', $project['stack']) }}</p>
+        <x-stack :items="$project['stack']" />
     </div>
 
     <a class="next" href="{{ route('project', $next['slug']) }}">

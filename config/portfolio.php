@@ -15,11 +15,12 @@ return [
 
     'name' => 'Edidiong Daniel',
     'brand' => 'Eddyenin', // Shown as the logo
-    'role' => 'Backend engineer',
-    'tagline' => 'Backend engineer',
-    'headline' => ['I’m Edidiong Daniel.', 'I build the part', 'you don’t see.'],
-    'intro' => 'I design the APIs, permissions, payments and integrations behind products in pensions, travel, HR and social platforms, and I look after them once they’re live.',
+    'role' => 'Software Engineer',
+    'tagline' => 'Software Engineer',
+    'statement' => 'I build the part you don’t see.',
+    'intro' => 'I design, build and maintain software applications, working across APIs, business logic, permissions, payments and third-party integrations. My experience spans products in fintech, pensions, travel, HR and social platforms, from development through deployment and ongoing maintenance.',
     'photo' => 'images/edidiong-daniel.webp', // In the public folder. Portrait shape, 4 by 5.
+    'desk_photo' => 'images/keyboard.webp',
     'location' => 'Lagos, Nigeria',
     'availability' => 'Open to remote roles',
 
@@ -39,6 +40,7 @@ return [
     'projects' => [
         [
             'slug' => 'relationship-platform',
+            'icon' => 'heart',
             'title' => 'Relationship and counselling platform',
             'sector' => 'Social',
             'client' => null,
@@ -54,7 +56,22 @@ return [
             'stack' => ['Laravel', 'Sanctum', 'Paystack', 'QoreID', 'Zoom', 'Termii'],
         ],
         [
+            'slug' => 'attendance',
+            'icon' => 'clock',
+            'title' => 'Multi-tenant attendance',
+            'sector' => 'HR',
+            'client' => null,
+            'url' => 'https://clocksurewise.com',
+            'summary' => 'Attendance tracking for many organisations from one codebase.',
+            'work' => [
+                'Tenant management through a central landlord database connection.',
+                'Roles and permissions, with media stored on Cloudinary.',
+            ],
+            'stack' => ['Laravel', 'Multi-tenancy', 'Spatie Permission', 'Cloudinary'],
+        ],
+        [
             'slug' => 'pension-administration',
+            'icon' => 'coins',
             'title' => 'Pension administration',
             'sector' => 'Pensions',
             'client' => null,
@@ -70,6 +87,7 @@ return [
         ],
         [
             'slug' => 'corporate-travel',
+            'icon' => 'plane',
             'title' => 'Corporate travel booking',
             'sector' => 'Travel',
             'client' => null,
@@ -84,6 +102,7 @@ return [
         ],
         [
             'slug' => 'membership-community',
+            'icon' => 'people',
             'title' => 'Membership community',
             'sector' => 'Community',
             'client' => null,
@@ -97,20 +116,8 @@ return [
             'stack' => ['Laravel', 'Service and repository layers'],
         ],
         [
-            'slug' => 'attendance',
-            'title' => 'Multi-tenant attendance',
-            'sector' => 'HR',
-            'client' => null,
-            'url' => 'https://clocksurewise.com',
-            'summary' => 'Attendance tracking for many organisations from one codebase.',
-            'work' => [
-                'Tenant management through a central landlord database connection.',
-                'Roles and permissions, with media stored on Cloudinary.',
-            ],
-            'stack' => ['Laravel', 'Multi-tenancy', 'Spatie Permission', 'Cloudinary'],
-        ],
-        [
             'slug' => 'worker-verification',
+            'icon' => 'badge',
             'title' => 'Worker verification API',
             'sector' => 'Identity',
             'client' => null,
@@ -128,12 +135,9 @@ return [
     // ['company' => '', 'role' => '', 'start' => 'Jan 2025', 'end' => null, 'summary' => '']
     'experience' => [],
 
-    'skills' => [
-        'Core' => ['PHP', 'Laravel', 'MySQL', 'REST APIs', 'Sanctum'],
-        'Architecture' => ['Service and repository layers', 'Multi-tenancy', 'Role-based access', 'Audit logging'],
-        'Payments and identity' => ['Paystack', 'QoreID', 'AWS Rekognition', 'OTP flows'],
-        'Messaging and media' => ['Pusher', 'Firebase Cloud Messaging', 'Termii', 'Twilio', 'Zoom', 'Cloudinary'],
-    ],
+    // Empty, so the skills page and its menu link stay hidden. To bring them
+    // back, add entries like ['name' => 'Laravel', 'icon' => 'layers', 'text' => '…'].
+    'skills' => [],
 
     'achievements' => [],
 

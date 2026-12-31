@@ -65,7 +65,7 @@ class Portfolio
         return config('portfolio.experience', []);
     }
 
-    /** @return array<string, array<int, string>> */
+    /** @return array<int, array{name: string, icon: string, text: string}> */
     public function skills(): array
     {
         return config('portfolio.skills', []);

@@ -1,9 +1,10 @@
-@props(['skills'])
-<dl class="skills">
-    @foreach ($skills as $group => $items)
-        <div>
-            <dt>{{ $group }}</dt>
-            <dd>{{ implode(', ', $items) }}</dd>
-        </div>
+@props(['skills', 'heading' => 'h3'])
+<ul class="tools">
+    @foreach ($skills as $skill)
+        <li>
+            <span class="tool-icon"><x-icon :name="$skill['icon']" /></span>
+            <{{ $heading }}>{{ $skill['name'] }}</{{ $heading }}>
+            <p>{{ $skill['text'] }}</p>
+        </li>
     @endforeach
-</dl>
+</ul>

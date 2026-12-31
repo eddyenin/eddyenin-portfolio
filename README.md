@@ -23,7 +23,7 @@ You need PHP 8.3 or newer, Composer and Node 22 or newer.
 
 Anything left empty stays off the site. `php artisan portfolio:check` lists what's missing.
 
-The headline is sized so its longest line fits the page. If you change the words, adjust the `font-size` of `.line`.
+Each entry in `skills` has a name, a description and an icon from `resources/views/components/icon.blade.php`.
 
 ## Put it online
 

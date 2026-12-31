@@ -15,7 +15,7 @@ class PagesTest extends TestCase
 
     public static function pages(): array
     {
-        return [['/'], ['/projects'], ['/skills'], ['/contact']];
+        return [['/'], ['/projects'], ['/contact']];
     }
 
     #[DataProvider('pages')]
@@ -27,7 +27,7 @@ class PagesTest extends TestCase
 
     public function test_home_shows_the_name_and_the_brand(): void
     {
-        $this->get('/')->assertSee('Edidiong Daniel.')->assertSee('>Eddyenin</a>', false);
+        $this->get('/')->assertSee('<span>Edidiong</span>', false)->assertSee('<span>Daniel</span>', false)->assertSee('>Eddyenin</a>', false);
     }
 
     public function test_every_project_has_a_page(): void
@@ -45,6 +45,23 @@ class PagesTest extends TestCase
 
         config(['portfolio.projects.1.slug' => 'no-picture']);
         $this->get('/projects/no-picture')->assertOk()->assertDontSee('Visit live site')->assertDontSee('<img', false);
+    }
+
+    public function test_skills_are_hidden_while_empty(): void
+    {
+        $this->get('/skills')->assertNotFound();
+        $this->get('/')->assertDontSee('Tools I reach for')->assertDontSee('href="/skills"', false);
+    }
+
+    public function test_only_projects_with_an_address_link_to_a_live_site(): void
+    {
+        foreach (config('portfolio.projects') as $project) {
+            $page = $this->get('/projects/'.$project['slug'])->assertOk();
+            $project['url'] ? $page->assertSee('Visit live site') : $page->assertDontSee('Visit live site');
+            foreach ($project['stack'] as $tool) {
+                $page->assertSee("<li>{$tool}</li>", false);
+            }
+        }
     }
 
     public function test_unknown_addresses_return_404(): void
