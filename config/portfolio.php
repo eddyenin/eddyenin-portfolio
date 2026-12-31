@@ -33,13 +33,15 @@ return [
     // once the file is there.
     'resume' => 'resume.pdf',
 
+    // 'url' adds a live site button. For a picture, save a screenshot in
+    // public/images/projects named after the slug, such as attendance.png.
     'projects' => [
         [
             'slug' => 'relationship-platform',
             'title' => 'Relationship and counselling platform',
             'sector' => 'Social',
             'client' => null,
-            'url' => null,
+            'url' => 'https://joinlovenest.com',
             'summary' => 'One API for dating, counselling and marriage readiness, serving web, mobile and admin apps.',
             'work' => [
                 'Counsellor onboarding with one-off and recurring schedules, and payouts through Paystack transfers.',
@@ -98,7 +100,7 @@ return [
             'title' => 'Multi-tenant attendance',
             'sector' => 'HR',
             'client' => null,
-            'url' => null,
+            'url' => 'https://clocksurewise.com',
             'summary' => 'Attendance tracking for many organisations from one codebase.',
             'work' => [
                 'Tenant management through a central landlord database connection.',

@@ -31,7 +31,26 @@ class Portfolio
     /** @return Collection<int, array<string, mixed>> */
     public function projects(): Collection
     {
-        return collect(config('portfolio.projects', []));
+        return collect(config('portfolio.projects', []))
+            ->map(fn (array $project) => $project + ['image' => $this->image($project['slug'])]);
+    }
+
+    /**
+     * A project's picture is found by name: public/images/projects/{slug}.webp, .png or .jpg.
+     *
+     * @return array{src: string, width: int, height: int}|null
+     */
+    private function image(string $slug): ?array
+    {
+        foreach (['webp', 'png', 'jpg', 'jpeg'] as $extension) {
+            $file = "images/projects/{$slug}.{$extension}";
+
+            if (is_file(public_path($file)) && $size = getimagesize(public_path($file))) {
+                return ['src' => "/{$file}", 'width' => $size[0], 'height' => $size[1]];
+            }
+        }
+
+        return null;
     }
 
     /** @return array<string, mixed>|null */

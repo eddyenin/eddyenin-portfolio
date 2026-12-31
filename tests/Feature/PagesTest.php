@@ -38,6 +38,15 @@ class PagesTest extends TestCase
         }
     }
 
+    public function test_picture_and_live_link_show_only_when_a_project_has_them(): void
+    {
+        config(['portfolio.projects.0.slug' => 'relationship-platform', 'portfolio.projects.0.url' => 'https://example.com/live', 'portfolio.projects.1.url' => null]);
+        $this->get('/projects/relationship-platform')->assertSee('Visit live site')->assertSee('https://example.com/live')->assertSee('/images/projects/relationship-platform.webp');
+
+        config(['portfolio.projects.1.slug' => 'no-picture']);
+        $this->get('/projects/no-picture')->assertOk()->assertDontSee('Visit live site')->assertDontSee('<img', false);
+    }
+
     public function test_unknown_addresses_return_404(): void
     {
         $this->get('/projects/nope')->assertNotFound()->assertSee('Page not found');

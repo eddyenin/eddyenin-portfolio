@@ -16,6 +16,8 @@ You need PHP 8.3 or newer, Composer and Node 22 or newer.
 | What | Where |
 | --- | --- |
 | Name, intro, email, links, projects, experience, skills, achievements | `config/portfolio.php` |
+| Project pictures | Save a screenshot as `public/images/projects/{slug}.webp`, `.png` or `.jpg`. It appears by itself. |
+| Project live links | `url` on the project in `config/portfolio.php` |
 | Résumé | Save the PDF as `public/resume.pdf`. The link appears once it’s there. |
 | Colours and type | The variables at the top of `resources/css/app.css` |
 
