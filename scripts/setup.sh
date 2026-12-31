@@ -54,8 +54,19 @@ printf '%s' "$key" | vercel env add APP_KEY --environment production,preview --y
 echo "Saving the deployment secrets on GitHub"
 read_id orgId | tr -d '\n' | gh secret set VERCEL_ORG_ID
 read_id projectId | tr -d '\n' | gh secret set VERCEL_PROJECT_ID
-echo "Create a token at https://vercel.com/account/settings/tokens and paste it below."
-gh secret set VERCEL_TOKEN
+echo
+echo "Create a token at https://vercel.com/account/settings/tokens"
+token=""
+while [ -z "$token" ]; do
+    read -rsp "Paste the token HERE and press Enter (nothing will show): " token
+    echo
+    if [ -n "$token" ] && ! vercel whoami --token "$token" >/dev/null 2>&1; then
+        echo "Vercel didn't accept that token. Copy it again and retry."
+        token=""
+    fi
+done
+printf '%s' "$token" | gh secret set VERCEL_TOKEN
+unset token
 
 echo "Pushing to GitHub, which starts the first deployment"
 git push -u origin main
