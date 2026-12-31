@@ -13,3 +13,4 @@
 /database/*.sqlite
 /public/hot
 /public/.htaccess
+/dist

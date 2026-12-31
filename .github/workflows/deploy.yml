@@ -112,5 +112,6 @@ jobs:
             curl --fail --silent --show-error --retry 5 --retry-delay 3 --retry-all-errors --output /dev/null "${PRODUCTION_URL%/}$path"
             echo "$path is up"
           done
+          curl --fail --silent "${PRODUCTION_URL%/}/" | grep --quiet '<!DOCTYPE html>' || { echo "::error::The home page isn't HTML"; exit 1; }
         env:
           PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}

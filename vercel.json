@@ -2,8 +2,8 @@
     "$schema": "https://openapi.vercel.sh/vercel.json",
     "framework": null,
     "installCommand": "",
-    "buildCommand": "",
-    "outputDirectory": "public",
+    "buildCommand": "rm -rf dist && cp -R public dist && rm -f dist/index.php dist/.htaccess",
+    "outputDirectory": "dist",
     "git": {
         "deploymentEnabled": false
     },
@@ -12,7 +12,7 @@
             "runtime": "vercel-php@0.9.0",
             "memory": 1024,
             "maxDuration": 10,
-            "excludeFiles": "{.env,.env.*,.git/**,.github/**,node_modules/**,tests/**,scripts/**,.phpunit*,phpunit.xml,public/.htaccess}"
+            "excludeFiles": "{dist/**,.env,.env.*,.git/**,.github/**,node_modules/**,tests/**,scripts/**,.phpunit*,phpunit.xml,public/.htaccess}"
         }
     },
     "headers": [
